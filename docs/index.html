@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WF Physics</title>
+<meta name="claude:search" content="Interaktive Demo der Bibliothek WF Physics für Webseiten: Tags, Kreise und Quadrate fallen, steigen, prallen ab oder fliegen hinaus, mit Schwerkraft, Gewicht, Reibung und Kollision. Mit Reglern stellt man die Werte ein, greift und wirft die Teile mit der Maus und kopiert die fertigen Attribute für Webflow oder WordPress. Ähnlich einer Physik-Spielwiese oder Matter.js-Demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#000,#f2f2f2);--muted:light-dark(#6b6b6b,#9b9b9b);--world:light-dark(#f2f2f2,#161616);--line:light-dark(#e2e2e2,#2a2a2a);--pill:light-dark(#000,#f2f2f2);--pillink:light-dark(#fff,#000);--dot:light-dark(#9b9b9b,#6b6b6b);--sq:light-dark(#333,#cfcfcf);--accent:#ff4a1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.05;letter-spacing:-.02em;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:28px 16px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,52px)}
+.top p{margin:0;color:var(--muted);max-width:52ch}
+.stage{max-width:1240px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+#world{height:min(70svh,620px);background:var(--world);border-radius:6px}
+#world .pill{padding:.62em 1.15em;border-radius:999px;background:var(--pill);color:var(--pillink);font-weight:500;white-space:nowrap;font-size:clamp(15px,1.6vw,20px)}
+#world .dot{width:clamp(48px,6vw,76px);aspect-ratio:1;border-radius:50%;background:var(--dot)}
+#world .sq{width:clamp(56px,7vw,92px);aspect-ratio:1;background:var(--sq)}
+#world .acc{background:var(--accent);color:#fff}
+.hint{margin:10px 0 0;font-size:14px;color:var(--muted)}
+</style>
+<header class="top">
+  <h1>WF Physics</h1>
+  <p>Fallen, steigen, abprallen, hinausfliegen: mit Schwerkraft, Gewicht, Reibung und echter Kollision. Ein Attribut am Container, die Kinder werden zu Körpern. <a href="https://github.com/rakete13/wf-physics" style="color:inherit">GitHub</a></p>
+</header>
+<main class="stage">
+  <section>
+    <div id="world" data-physics="fall" data-physics-start="load" aria-label="Physik-Demo">
+      <span class="pill">Webdesign</span>
+      <span class="pill">Branding</span>
+      <span class="pill acc">Grafikdesign</span>
+      <div class="dot"></div>
+      <span class="pill">Webflow</span>
+      <div class="sq"></div>
+      <span class="pill">WordPress</span>
+      <span class="pill">Motion</span>
+      <div class="dot"></div>
+      <span class="pill">UX</span>
+      <span class="pill">Fotografie</span>
+      <div class="sq"></div>
+    </div>
+    <p class="hint" id="hint">Teile mit der Maus oder dem Finger greifen und werfen.</p>
+  </section>
+
+<style>
+.panel{display:flex;flex-direction:column;gap:18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.modes button{min-height:44px;border:1px solid var(--line);background:none;border-radius:6px;cursor:pointer;font-weight:500}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.row output{color:var(--muted);font-variant-numeric:tabular-nums}
+.row input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.row.off{opacity:.35}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.toggles input{width:18px;height:18px;accent-color:var(--accent)}
+.acts{display:flex;gap:6px}
+.acts button{flex:1;min-height:44px;border:0;border-radius:6px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.acts button+button{background:var(--ink);color:var(--bg)}
+</style>
+  <aside class="panel" aria-label="Einstellungen">
+    <div class="modes" id="modes" role="group" aria-label="Modus">
+      <button type="button" data-m="fall" aria-pressed="true">Fallen</button>
+      <button type="button" data-m="rise" aria-pressed="false">Steigen</button>
+      <button type="button" data-m="bounce" aria-pressed="false">Abprallen</button>
+      <button type="button" data-m="fly-out" aria-pressed="false">Hinausfliegen</button>
+    </div>
+    <div id="rows"></div>
+    <div class="toggles">
+      <label><input type="checkbox" id="rotate" checked> Drehen</label>
+      <label><input type="checkbox" id="drag" checked> Greifen &amp; werfen</label>
+      <label><input type="checkbox" id="loop"> Loop</label>
+    </div>
+    <div class="acts">
+      <button type="button" id="restart">Neu starten</button>
+      <button type="button" id="shake">Schütteln</button>
+    </div>
+  </aside>
+</main>
+
+<style>
+.code{max-width:1240px;margin:36px auto 56px;padding:0 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.code{grid-template-columns:minmax(0,1fr)}}
+.code h2{font-size:22px;margin-bottom:6px}
+.code p{margin:0 0 10px;color:var(--muted);font-size:15px}
+.code pre{margin:0;padding:14px 16px;background:var(--world);border-radius:6px;font:13.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{margin-top:8px;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;font-weight:500}
+</style>
+<section class="code" aria-label="Code">
+  <div>
+    <h2>Webflow</h2>
+    <p>Als Custom Attributes am Container. Nur Werte, die vom Standard abweichen.</p>
+    <pre id="codeWf"></pre>
+    <button type="button" class="copy" data-for="codeWf">Kopieren</button>
+  </div>
+  <div>
+    <h2>WordPress (rakete-start)</h2>
+    <p>Als Klassen unter Erweitert → Zusätzliche CSS-Klasse(n) am Container.</p>
+    <pre id="codeWp"></pre>
+    <button type="button" class="copy" data-for="codeWp">Kopieren</button>
+  </div>
+</section>
+
+<script src="wf-physics.min.js"></script>
+<script>
+{
+  const world = document.getElementById('world');
+  // Standardwerte je Modus (wie in der Library)
+  const D = {
+    fall: { gravity: 1, bounce: 0.25, friction: 0.5, air: 0.05, speed: 320 },
+    rise: { gravity: 1, bounce: 0.25, friction: 0.5, air: 0.05, speed: 320 },
+    bounce: { gravity: 1, bounce: 1, friction: 0, air: 0, speed: 320 },
+    'fly-out': { gravity: 1, bounce: 0.5, friction: 0.2, air: 0, speed: 600 },
+  };
+  const R = [
+    { k: 'gravity', l: 'Schwerkraft', min: 0, max: 3, step: 0.1, uses: ['fall', 'rise'] },
+    { k: 'bounce', l: 'Abprallen', min: 0, max: 1, step: 0.05 },
+    { k: 'friction', l: 'Reibung', min: 0, max: 1, step: 0.05 },
+    { k: 'density', l: 'Gewicht', min: 0.2, max: 3, step: 0.1, d: 1 },
+    { k: 'air', l: 'Luftwiderstand', min: 0, max: 2, step: 0.05 },
+    { k: 'speed', l: 'Tempo', min: 100, max: 1200, step: 20, uses: ['bounce', 'fly-out'] },
+    { k: 'count', l: 'Anzahl', min: 5, max: 80, step: 1, d: 24 },
+  ];
+  let mode = 'fall';
+  const def = (r) => (r.d !== undefined ? r.d : D[mode][r.k]);
+  document.getElementById('rows').innerHTML = R.map(
+    (r) => `<div class="row" data-k="${r.k}"><label for="r-${r.k}">${r.l}<output id="o-${r.k}"></output></label><input type="range" id="r-${r.k}" min="${r.min}" max="${r.max}" step="${r.step}"></div>`
+  ).join('');
+  const $ = (id) => document.getElementById(id);
+  const setDefaults = () =>
+    R.forEach((r) => {
+      $('r-' + r.k).value = def(r);
+      $('o-' + r.k).textContent = def(r);
+      document.querySelector(`.row[data-k="${r.k}"]`).classList.toggle('off', !!r.uses && !r.uses.includes(mode));
+    });
+
+  // Attribute setzen, nur abweichende Werte
+  const attrs = () => {
+    const a = [];
+    R.forEach((r) => {
+      if (r.uses && !r.uses.includes(mode)) return;
+      const v = +$('r-' + r.k).value;
+      if (r.k === 'count') return a.push(['count', v]);
+      if (Math.abs(v - def(r)) > 1e-9) a.push([r.k, v]);
+    });
+    if (!$('rotate').checked) a.push(['rotate', 'false']);
+    if ($('drag').checked) a.push(['drag', '']);
+    if ($('loop').checked) a.push(['loop', '']);
+    return a;
+  };
+  const apply = () => {
+    [...world.attributes].forEach((at) => /^data-physics-/.test(at.name) && at.name !== 'data-physics-start' && world.removeAttribute(at.name));
+    const a = attrs();
+    world.setAttribute('data-physics', mode);
+    a.forEach(([k, v]) => world.setAttribute('data-physics-' + k, v));
+    $('codeWf').textContent = [`data-physics = ${mode}`, ...a.map(([k, v]) => `data-physics-${k}` + (v === '' ? '' : ` = ${v}`))].join('\n');
+    $('codeWp').textContent = [`data-physics--${mode}`, ...a.map(([k, v]) => `data-physics-${k}` + (v === '' ? '' : `--${v}`))].join(' ');
+    $('hint').textContent = $('drag').checked ? 'Teile mit der Maus oder dem Finger greifen und werfen.' : 'Greifen ist aus.';
+    if (window.WFPhysics) WFPhysics.init(world);
+  };
+
+  document.getElementById('modes').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    mode = b.dataset.m;
+    document.querySelectorAll('#modes button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    setDefaults();
+    apply();
+  });
+  let t;
+  document.getElementById('rows').addEventListener('input', (e) => {
+    const k = e.target.id.slice(2);
+    $('o-' + k).textContent = e.target.value;
+    clearTimeout(t);
+    t = setTimeout(apply, 250);
+  });
+  ['rotate', 'drag', 'loop'].forEach((id) => $(id).addEventListener('change', apply));
+  $('restart').addEventListener('click', () => {
+    const api = WFPhysics.get(world);
+    api ? api.reset() : apply();
+  });
+  $('shake').addEventListener('click', () => {
+    const api = WFPhysics.get(world);
+    if (api) api.shake(1);
+  });
+  document.querySelectorAll('.copy').forEach((b) =>
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($(b.dataset.for).textContent);
+        b.textContent = 'Kopiert';
+      } catch (_) {
+        b.textContent = 'Bitte markieren und kopieren';
+      }
+      setTimeout(() => (b.textContent = 'Kopieren'), 1600);
+    })
+  );
+  // Stand über ein Neuladen der Seite hinweg behalten
+  const state = () => ({ mode, v: Object.fromEntries(R.map((r) => [r.k, $('r-' + r.k).value])), c: ['rotate', 'drag', 'loop'].map((id) => $(id).checked) });
+  const start = (d) => {
+    if (d && d.mode && D[d.mode]) {
+      mode = d.mode;
+      document.querySelectorAll('#modes button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.m === mode));
+    }
+    setDefaults();
+    if (d && d.v) R.forEach((r) => d.v[r.k] !== undefined && (($('r-' + r.k).value = d.v[r.k]), ($('o-' + r.k).textContent = d.v[r.k])));
+    if (d && d.c) ['rotate', 'drag', 'loop'].forEach((id, i) => ($(id).checked = !!d.c[i]));
+    apply();
+  };
+  window.claude?.hot?.snapshot(state);
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

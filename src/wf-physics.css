@@ -1,0 +1,7 @@
+/* WF Physics: Kinder werden zu Körpern, bis zum Start unsichtbar */
+[data-physics] { overflow: hidden; }
+[data-physics]:not(.wfp-ready) > * { visibility: hidden; }
+.wfp-world > .wfp-body { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; }
+.wfp-drag > .wfp-body { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.wfp-drag > .wfp-body:active { cursor: grabbing; }
+.wfp-drag > .wfp-body img { pointer-events: none; -webkit-user-drag: none; }
